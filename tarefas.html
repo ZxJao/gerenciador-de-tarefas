@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tarefas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f0f;
+    --surface: #181818;
+    --surface2: #222222;
+    --border: #2e2e2e;
+    --accent: #c8f569;
+    --accent-dim: #a8d44a;
+    --text: #f0f0f0;
+    --text-muted: #888;
+    --text-faint: #444;
+    --danger: #ff5f5f;
+    --radius: 12px;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 3rem 1rem 6rem;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  header {
+    margin-bottom: 2.5rem;
+  }
+
+  header h1 {
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+  }
+
+  header p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+
+  .add-form .row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    min-width: 160px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input[type="text"]:focus { border-color: var(--accent); }
+  input[type="text"]::placeholder { color: var(--text-faint); }
+
+  input[type="time"] {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    outline: none;
+    width: 130px;
+    transition: border-color 0.15s;
+    color-scheme: dark;
+  }
+
+  input[type="time"]:focus { border-color: var(--accent); }
+
+  button.btn-add {
+    background: var(--accent);
+    color: #0f0f0f;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  button.btn-add:hover { background: var(--accent-dim); }
+  button.btn-add:active { transform: scale(0.97); }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn.active, .filter-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .stats {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    margin-bottom: 1.25rem;
+    letter-spacing: 0.04em;
+  }
+
+  .stats span { color: var(--accent); }
+
+  .task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .task {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    transition: border-color 0.15s, opacity 0.2s;
+    animation: slideIn 0.2s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .task:hover { border-color: #3e3e3e; }
+  .task.done { opacity: 0.45; }
+
+  .task-check {
+    width: 20px; height: 20px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .task-check:hover { border-color: var(--accent); }
+
+  .task.done .task-check {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .task-check svg { display: none; }
+  .task.done .task-check svg { display: block; }
+
+  .task-name {
+    flex: 1;
+    font-size: 0.95rem;
+    font-weight: 400;
+    line-height: 1.4;
+    transition: color 0.15s;
+  }
+
+  .task.done .task-name {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+
+  .task-time {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--accent);
+    background: #1e2a0e;
+    border: 1px solid #3a5218;
+    border-radius: 6px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+
+  .btn-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-faint);
+    padding: 4px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    transition: color 0.15s, background 0.15s;
+    flex-shrink: 0;
+  }
+
+  .btn-del:hover { color: var(--danger); background: #2a1010; }
+
+  .empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-faint);
+    font-size: 0.85rem;
+    font-family: var(--mono);
+    letter-spacing: 0.04em;
+    display: none;
+  }
+
+  .empty.show { display: block; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <h1>// tarefas</h1>
+    <p>Organize seu dia com horários</p>
+  </header>
+
+  <div class="add-form">
+    <input type="text" id="inp-nome" placeholder="O que precisa ser feito?" />
+    <div class="row">
+      <input type="time" id="inp-hora" />
+      <button class="btn-add" onclick="adicionarTarefa()">+ adicionar</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFiltro('todas', this)">todas</button>
+    <button class="filter-btn" onclick="setFiltro('pendentes', this)">pendentes</button>
+    <button class="filter-btn" onclick="setFiltro('concluidas', this)">concluídas</button>
+  </div>
+
+  <p class="stats" id="stats"></p>
+
+  <div class="task-list" id="lista"></div>
+  <p class="empty" id="vazio">nenhuma tarefa aqui.</p>
+
+</div>
+
+<script>
+  let tarefas = JSON.parse(localStorage.getItem('tarefas') || '[]');
+  let filtro = 'todas';
+
+  function salvar() {
+    localStorage.setItem('tarefas', JSON.stringify(tarefas));
+  }
+
+  function adicionarTarefa() {
+    const nome = document.getElementById('inp-nome').value.trim();
+    const hora = document.getElementById('inp-hora').value;
+    if (!nome) { document.getElementById('inp-nome').focus(); return; }
+    tarefas.push({ id: Date.now(), nome, hora, done: false });
+    document.getElementById('inp-nome').value = '';
+    document.getElementById('inp-hora').value = '';
+    salvar();
+    renderizar();
+  }
+
+  function excluir(id) {
+    tarefas = tarefas.filter(t => t.id !== id);
+    salvar();
+    renderizar();
+  }
+
+  function toggleDone(id) {
+    const t = tarefas.find(t => t.id === id);
+    if (t) t.done = !t.done;
+    salvar();
+    renderizar();
+  }
+
+  function setFiltro(f, btn) {
+    filtro = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderizar();
+  }
+
+  function renderizar() {
+    const lista = document.getElementById('lista');
+    const vazio = document.getElementById('vazio');
+    const stats = document.getElementById('stats');
+
+    const total = tarefas.length;
+    const concluidas = tarefas.filter(t => t.done).length;
+    stats.innerHTML = `<span>${concluidas}</span> / ${total} concluídas`;
+
+    const filtradas = tarefas.filter(t => {
+      if (filtro === 'pendentes') return !t.done;
+      if (filtro === 'concluidas') return t.done;
+      return true;
+    }).sort((a, b) => {
+      if (!a.hora && !b.hora) return 0;
+      if (!a.hora) return 1;
+      if (!b.hora) return -1;
+      return a.hora.localeCompare(b.hora);
+    });
+
+    vazio.classList.toggle('show', filtradas.length === 0);
+
+    lista.innerHTML = filtradas.map(t => `
+      <div class="task ${t.done ? 'done' : ''}" id="task-${t.id}">
+        <div class="task-check" onclick="toggleDone(${t.id})">
+          <svg width="12" height="9" viewBox="0 0 12 9" fill="none">
+            <path d="M1 4L4.5 7.5L11 1" stroke="#0f0f0f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="task-name">${escapeHTML(t.nome)}</span>
+        ${t.hora ? `<span class="task-time">${t.hora}</span>` : ''}
+        <button class="btn-del" onclick="excluir(${t.id})" title="Excluir">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
+          </svg>
+        </button>
+      </div>
+    `).join('');
+  }
+
+  function escapeHTML(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  document.getElementById('inp-nome').addEventListener('keydown', e => {
+    if (e.key === 'Enter') adicionarTarefa();
+  });
+
+  renderizar();
+</script>
+</body>
+</html>
